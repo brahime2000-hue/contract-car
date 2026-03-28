@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عقد استعمال السيارة</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #111;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid #eee;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .sub {
+      margin: 0 0 14px;
+      color: #666;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .group {
+      margin-bottom: 14px;
+    }
+
+    .group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    .group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #111827;
+      color: #fff;
+    }
+
+    .secondary {
+      background: #f3f4f6;
+      color: #111;
+    }
+
+    .preview-wrap {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    .preview-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .canvas-box {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .canvas {
+      position: relative;
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      background: #fff;
+    }
+
+    .contract-image {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .field {
+      position: absolute;
+      color: #000;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: right;
+      transform: translateX(-100%);
+      transform-origin: right top;
+      pointer-events: none;
+      word-break: break-word;
+    }
+
+    .field-wide {
+      white-space: normal;
+    }
+
+    .field-line {
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <div class="brand">
+        <img id="logoUi" src="logo.png" alt="logo" />
+        <h1>إنشاء عقد استعمال السيارة</h1>
+      </div>
+
+      <p class="sub">
+        عمّر المعلومات، شوف النتيجة مباشرة، ومن بعد اضغط على تحميل PDF.
+      </p>
+
+      <div class="group">
+        <label for="nameText">الاسم الكامل</label>
+        <input type="text" id="nameText" placeholder="الاسم الكامل">
+      </div>
+
+      <div class="group">
+        <label for="cinText">رقم البطاقة الوطنية</label>
+        <input type="text" id="cinText" placeholder="رقم البطاقة الوطنية">
+      </div>
+
+      <div class="group">
+        <label for="addressText">العنوان</label>
+        <input type="text" id="addressText" placeholder="العنوان">
+      </div>
+
+      <div class="group">
+        <label for="startText">تاريخ البداية</label>
+        <input type="date" id="startText">
+      </div>
+
+      <div class="group">
+        <label for="endText">تاريخ النهاية</label>
+        <input type="date" id="endText">
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="downloadBtn">تحميل PDF</button>
+        <button class="secondary" id="todayBtn">تاريخ اليوم</button>
+      </div>
+
+      <div class="note">
+        هذا الإصدار يستعمل الصور المحلية من نفس المجلد.
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-title">المعاينة</div>
+
+      <div class="canvas-box">
+        <div class="canvas" id="contractCanvas">
+          <img
+            id="contractImage"
+            class="contract-image"
+            src="contract.jpg"
+            alt="contract"
+          >
+
+          <div id="nameField" class="field field-wide"></div>
+          <div id="cinField" class="field field-wide"></div>
+          <div id="addressField" class="field field-wide"></div>
+          <div id="startField" class="field field-line"></div>
+          <div id="endField" class="field field-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_WIDTH = 794;
+
+    const coords = {
+      name:    { x: 658, y: 202, size: 21, width: 260 },
+      cin:     { x: 570, y: 238, size: 20, width: 230 },
+      address: { x: 704, y: 279, size: 18, width: 300 },
+      start:   { x: 235, y: 680, size: 19, width: 120 },
+      end:     { x: 771, y: 706, size: 19, width: 140 }
+    };
+
+    function isArabic(text) {
+      return /[\u0600-\u06FF]/.test(text);
+    }
+
+    function formatDateForDisplay(dateValue) {
+      if (!dateValue) return "";
+      const [year, month, day] = dateValue.split("-");
+      return `${day}/${month}/${year}`;
+    }
+
+    function getTodayValue() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, "0");
+      const day = String(today.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function applyField(fieldId, text, config) {
+      const canvas = document.getElementById("contractCanvas");
+      const field = document.getElementById(fieldId);
+      const scale = canvas.clientWidth / BASE_WIDTH;
+
+      field.textContent = text;
+      field.style.left = (config.x * scale) + "px";
+      field.style.top = (config.y * scale) + "px";
+      field.style.fontSize = (config.size * scale) + "px";
+      field.style.width = (config.width * scale) + "px";
+
+      if (isArabic(text)) {
+        field.style.direction = "rtl";
+        field.style.textAlign = "right";
+      } else {
+        field.style.direction = "ltr";
+        field.style.textAlign = "right";
+      }
+    }
+
+    function updateAll() {
+      const name = document.getElementById("nameText").value || "";
+      const cin = document.getElementById("cinText").value || "";
+      const address = document.getElementById("addressText").value || "";
+      const start = formatDateForDisplay(document.getElementById("startText").value);
+      const end = formatDateForDisplay(document.getElementById("endText").value);
+
+      applyField("nameField", name, coords.name);
+      applyField("cinField", cin, coords.cin);
+      applyField("addressField", address, coords.address);
+      applyField("startField", start, coords.start);
+      applyField("endField", end, coords.end);
+    }
+
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const target = document.getElementById("contractCanvas");
+      const btn = document.getElementById("downloadBtn");
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "جاري التحميل...";
+
+        const canvas = await html2canvas(target, {
+          backgroundColor: "#ffffff",
+          scale: 2,
+          useCORS: false
+        });
+
+        const imgData = canvas.toDataURL("image/jpeg", 1.0);
+
+        const pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4"
+        });
+
+        const pdfWidth = 210;
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        pdf.save("contract.pdf");
+      } catch (error) {
+        alert("وقع مشكل أثناء إنشاء PDF.");
+        console.error(error);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تحميل PDF";
+      }
+    }
+
+    function setToday() {
+      document.getElementById("startText").value = getTodayValue();
+      updateAll();
+    }
+
+    document.querySelectorAll("input").forEach(input => {
+      input.addEventListener("input", updateAll);
+      input.addEventListener("change", updateAll);
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", setToday);
+    document.getElementById("downloadBtn").addEventListener("click", downloadPDF);
+
+    window.addEventListener("resize", updateAll);
+
+    document.getElementById("nameText").value = "";
+    document.getElementById("cinText").value = "";
+    document.getElementById("addressText").value = "";
+    document.getElementById("startText").value = getTodayValue();
+    document.getElementById("endText").value = "";
+
+    window.addEventListener("load", updateAll);
+  </script>
+</body>
+</html>
